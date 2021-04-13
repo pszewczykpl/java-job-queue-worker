@@ -54,4 +54,18 @@ public final class InMemoryPriorityJobStore implements JobStore {
         Job completed = job.withCompleted();
         jobsById.put(completed.getId(), completed);
     }
+
+    @Override
+    public synchronized void scheduleRetry(Job job, Instant nextRunAt, String error) {
+        Job retryJob = job.withRetryScheduled(nextRunAt, error);
+        jobsById.put(retryJob.getId(), retryJob);
+        queue.offer(retryJob);
+    }
+
+    @Override
+    public synchronized void moveToDeadLetter(Job job, String error) {
+        Job dlqJob = job.withDeadLetter(error);
+        jobsById.put(dlqJob.getId(), dlqJob);
+        deadLetters.add(dlqJob);
+    }
 }
