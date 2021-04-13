@@ -68,4 +68,25 @@ public final class InMemoryPriorityJobStore implements JobStore {
         jobsById.put(dlqJob.getId(), dlqJob);
         deadLetters.add(dlqJob);
     }
+
+    @Override
+    public synchronized boolean requeueDeadLetter(String jobId, Instant runAt) {
+        Iterator<Job> it = deadLetters.iterator();
+        while (it.hasNext()) {
+            Job dead = it.next();
+            if (dead.getId().equals(jobId)) {
+                it.remove();
+                Job fresh = dead.withRequeued(runAt);
+                jobsById.put(fresh.getId(), fresh);
+                queue.offer(fresh);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    @Override
+    public synchronized Optional<Job> findById(String id) {
+        return Optional.ofNullable(jobsById.get(id));
+    }
 }
