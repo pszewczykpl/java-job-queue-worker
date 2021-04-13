@@ -23,4 +23,35 @@ public final class InMemoryPriorityJobStore implements JobStore {
         jobsById.put(job.getId(), job);
         queue.offer(job);
     }
+
+    @Override
+    public synchronized Optional<Job> pollReady(Instant now) {
+        if (queue.isEmpty()) {
+            return Optional.empty();
+        }
+
+        List<Job> deferred = new ArrayList<>();
+        Job selected = null;
+        while (!queue.isEmpty()) {
+            Job candidate = queue.poll();
+            if (!candidate.getRunAt().isAfter(now)) {
+                selected = candidate.withRunning();
+                jobsById.put(selected.getId(), selected);
+                break;
+            }
+            deferred.add(candidate);
+        }
+
+        for (Job job : deferred) {
+            queue.offer(job);
+        }
+
+        return Optional.ofNullable(selected);
+    }
+
+    @Override
+    public synchronized void markCompleted(Job job) {
+        Job completed = job.withCompleted();
+        jobsById.put(completed.getId(), completed);
+    }
 }
