@@ -70,4 +70,16 @@ public final class Job implements Comparable<Job> {
     public int getPriority() {
         return priority;
     }
+
+    public int getAttempts() {
+        return attempts;
+    }
+
+    public JobStatus getStatus() {
+        return status;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
 }
