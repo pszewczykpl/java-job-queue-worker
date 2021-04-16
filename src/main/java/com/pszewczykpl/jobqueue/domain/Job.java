@@ -82,4 +82,20 @@ public final class Job implements Comparable<Job> {
     public Instant getCreatedAt() {
         return createdAt;
     }
+
+    public Instant getRunAt() {
+        return runAt;
+    }
+
+    public String getLastError() {
+        return lastError;
+    }
+
+    public Job withRunning() {
+        return new Job(id, type, payload, priority, attempts + 1, JobStatus.RUNNING, createdAt, runAt, lastError);
+    }
+
+    public Job withCompleted() {
+        return new Job(id, type, payload, priority, attempts, JobStatus.COMPLETED, createdAt, runAt, null);
+    }
 }
