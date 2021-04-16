@@ -54,4 +54,20 @@ public final class Job implements Comparable<Job> {
                 runAt,
                 null);
     }
+
+    public String getId() {
+        return id;
+    }
+
+    public String getType() {
+        return type;
+    }
+
+    public String getPayload() {
+        return payload;
+    }
+
+    public int getPriority() {
+        return priority;
+    }
 }
