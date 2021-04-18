@@ -21,4 +21,12 @@ public final class RetryPolicy {
         this.baseDelay = baseDelay;
         this.maxDelay = maxDelay;
     }
+
+    public static RetryPolicy defaultPolicy() {
+        return new RetryPolicy(3, Duration.ofMillis(50), Duration.ofSeconds(5));
+    }
+
+    public int getMaxAttempts() {
+        return maxAttempts;
+    }
 }
