@@ -29,4 +29,12 @@ public final class RetryPolicy {
     public int getMaxAttempts() {
         return maxAttempts;
     }
+
+    public Duration getBaseDelay() {
+        return baseDelay;
+    }
+
+    public Duration getMaxDelay() {
+        return maxDelay;
+    }
 }
