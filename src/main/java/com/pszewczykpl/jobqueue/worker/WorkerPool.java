@@ -39,4 +39,16 @@ public final class WorkerPool {
         this.clock = clock;
         this.pollIntervalMillis = Math.max(1L, pollIntervalMillis);
     }
+
+    public void registerHandler(String jobType, JobHandler handler) {
+        handlers.put(jobType, handler);
+    }
+
+    public void submit(Job job) {
+        if (!accepting.get()) {
+            throw new IllegalStateException("WorkerPool is shutting down and not accepting new jobs");
+        }
+        store.enqueue(job);
+        metrics.recordEnqueued();
+    }
 }
