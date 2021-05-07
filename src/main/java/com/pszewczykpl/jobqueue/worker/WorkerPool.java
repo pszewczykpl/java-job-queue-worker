@@ -68,4 +68,41 @@ public final class WorkerPool {
             t.start();
         }
     }
+
+    public synchronized void shutdownAndDrain(Duration timeout) throws InterruptedException {
+        accepting.set(false);
+        long deadlineNanos = System.nanoTime() + timeout.toNanos();
+        while ((store.pendingCount() > 0 || inFlight.get() > 0) && System.nanoTime() < deadlineNanos) {
+            Thread.sleep(Math.min(pollIntervalMillis, 10L));
+        }
+        running.set(false);
+        for (Thread t : workers) {
+            long remainingMillis = Math.max(1L, (deadlineNanos - System.nanoTime()) / 1_000_000L);
+            t.join(remainingMillis);
+        }
+    }
+
+    private void workerLoop() {
+        while (running.get() || (!accepting.get() && store.pendingCount() > 0)) {
+            Optional<Job> maybeJob = store.pollReady(clock.instant());
+            if (maybeJob.isEmpty()) {
+                if (!running.get()) {
+                    return;
+                }
+                try {
+                    Thread.sleep(pollIntervalMillis);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    return;
+                }
+                continue;
+            }
+            inFlight.incrementAndGet();
+            try {
+                executeJob(maybeJob.get());
+            } finally {
+                inFlight.decrementAndGet();
+            }
+        }
+    }
 }
