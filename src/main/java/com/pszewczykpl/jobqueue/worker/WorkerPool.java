@@ -51,4 +51,21 @@ public final class WorkerPool {
         store.enqueue(job);
         metrics.recordEnqueued();
     }
+
+    public QueueMetrics getMetrics() {
+        return metrics;
+    }
+
+    public synchronized void start() {
+        if (!running.compareAndSet(false, true)) {
+            return;
+        }
+        accepting.set(true);
+        workers.clear();
+        for (int i = 0; i < workerCount; i++) {
+            Thread t = new Thread(this::workerLoop, "job-worker-" + (i + 1));
+            workers.add(t);
+            t.start();
+        }
+    }
 }
