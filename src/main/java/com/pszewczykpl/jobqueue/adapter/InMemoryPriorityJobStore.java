@@ -89,4 +89,14 @@ public final class InMemoryPriorityJobStore implements JobStore {
     public synchronized Optional<Job> findById(String id) {
         return Optional.ofNullable(jobsById.get(id));
     }
+
+    @Override
+    public synchronized List<Job> listDeadLetters() {
+        return Collections.unmodifiableList(new ArrayList<>(deadLetters));
+    }
+
+    @Override
+    public synchronized int pendingCount() {
+        return queue.size();
+    }
 }
