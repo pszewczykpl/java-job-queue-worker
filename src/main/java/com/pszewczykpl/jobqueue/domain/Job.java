@@ -98,4 +98,29 @@ public final class Job implements Comparable<Job> {
     public Job withCompleted() {
         return new Job(id, type, payload, priority, attempts, JobStatus.COMPLETED, createdAt, runAt, null);
     }
+
+    public Job withRetryScheduled(Instant nextRunAt, String error) {
+        return new Job(id, type, payload, priority, attempts, JobStatus.RETRY_SCHEDULED, createdAt, nextRunAt, error);
+    }
+
+    public Job withDeadLetter(String error) {
+        return new Job(id, type, payload, priority, attempts, JobStatus.DEAD_LETTER, createdAt, runAt, error);
+    }
+
+    public Job withRequeued(Instant runAt) {
+        return new Job(id, type, payload, priority, 0, JobStatus.PENDING, createdAt, runAt, null);
+    }
+
+    @Override
+    public int compareTo(Job other) {
+        int byPriority = Integer.compare(other.priority, this.priority);
+        if (byPriority != 0) {
+            return byPriority;
+        }
+        int byRunAt = this.runAt.compareTo(other.runAt);
+        if (byRunAt != 0) {
+            return byRunAt;
+        }
+        return this.createdAt.compareTo(other.createdAt);
+    }
 }
