@@ -37,4 +37,25 @@ public final class RetryPolicy {
     public Duration getMaxDelay() {
         return maxDelay;
     }
+
+    public boolean canRetry(int completedAttempts) {
+        return completedAttempts < maxAttempts;
+    }
+
+    public Duration delayForAttempt(int completedAttempts) {
+        if (completedAttempts <= 0) {
+            return Duration.ZERO;
+        }
+        long baseMillis = baseDelay.toMillis();
+        long maxMillis = maxDelay.toMillis();
+        if (baseMillis == 0L) {
+            return Duration.ZERO;
+        }
+        int shift = Math.min(completedAttempts - 1, 60);
+        long multiplier = 1L << shift;
+        if (baseMillis > maxMillis / multiplier) {
+            return maxDelay;
+        }
+        return Duration.ofMillis(baseMillis * multiplier);
+    }
 }
