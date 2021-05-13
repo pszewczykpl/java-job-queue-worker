@@ -23,4 +23,20 @@ public final class QueueMetrics {
     public void recordDeadLettered() {
         deadLettered.incrementAndGet();
     }
+
+    public long getEnqueued() {
+        return enqueued.get();
+    }
+
+    public long getCompleted() {
+        return completed.get();
+    }
+
+    public long getRetried() {
+        return retried.get();
+    }
+
+    public long getDeadLettered() {
+        return deadLettered.get();
+    }
 }
