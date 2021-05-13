@@ -105,4 +105,37 @@ public final class WorkerPool {
             }
         }
     }
+
+    private void executeJob(Job job) {
+        JobHandler handler = handlers.get(job.getType());
+        if (handler == null) {
+            store.moveToDeadLetter(job, "No handler registered for type: " + job.getType());
+            metrics.recordDeadLettered();
+            return;
+        }
+
+        try {
+            handler.handle(job);
+            store.markCompleted(job);
+            metrics.recordCompleted();
+        } catch (Exception ex) {
+            String error = formatError(ex);
+            if (retryPolicy.canRetry(job.getAttempts())) {
+                Duration delay = retryPolicy.delayForAttempt(job.getAttempts());
+                Instant nextRun = clock.instant().plus(delay);
+                store.scheduleRetry(job, nextRun, error);
+                metrics.recordRetried();
+            } else {
+                store.moveToDeadLetter(job, error);
+                metrics.recordDeadLettered();
+            }
+        }
+    }
+
+    private static String formatError(Exception ex) {
+        String name = ex.getClass().getSimpleName();
+        return ex.getMessage() == null || ex.getMessage().isBlank()
+                ? name
+                : name + ": " + ex.getMessage();
+    }
 }
