@@ -22,4 +22,15 @@ public final class JobQueueTestRunner {
     private interface TestCase {
         void run() throws Exception;
     }
+
+    private static void test(String name, TestCase tc) {
+        try {
+            tc.run();
+            passed++;
+            System.out.println("[PASS] " + name);
+        } catch (Throwable t) {
+            failed++;
+            System.out.println("[FAIL] " + name + ": " + t.getMessage());
+        }
+    }
 }
