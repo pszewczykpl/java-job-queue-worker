@@ -33,4 +33,10 @@ public final class JobQueueTestRunner {
             System.out.println("[FAIL] " + name + ": " + t.getMessage());
         }
     }
+
+    private static void assertEquals(Object expected, Object actual, String msg) {
+        if ((expected == null && actual != null) || (expected != null && !expected.equals(actual))) {
+            throw new AssertionError(msg + " (expected=" + expected + ", actual=" + actual + ")");
+        }
+    }
 }
